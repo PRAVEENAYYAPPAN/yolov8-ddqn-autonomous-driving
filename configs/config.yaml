@@ -1,0 +1,118 @@
+# ============================================================
+# YOLOv8 + DDQN Autonomous Driving System - Configuration
+# ============================================================
+
+# ─────────────── PATHS ───────────────
+paths:
+  data_dir: "./data"
+  bdd100k_dir: "./data/bdd100k"
+  coco_dir: "./data/coco"
+  yolo_data_yaml: "./data/bdd100k_yolo/dataset.yaml"
+  models_dir: "./models"
+  logs_dir: "./logs"
+  best_yolo_model: "./models/best_yolov8.pt"
+  best_ddqn_model: "./models/best_ddqn.pth"
+
+# ─────────────── DATASET ───────────────
+dataset:
+  name: "bdd100k"          # "bdd100k" or "coco"
+  img_size: 640
+  train_split: 0.80
+  val_split: 0.10
+  test_split: 0.10
+  # Classes to detect (road-relevant subset)
+  classes:
+    - car
+    - truck
+    - bus
+    - person
+    - traffic light
+    - traffic sign
+    - motorcycle
+    - bicycle
+
+# ─────────────── YOLOV8 ───────────────
+yolov8:
+  model_size: "yolov8m"    # yolov8n / yolov8s / yolov8m / yolov8l / yolov8x
+  pretrained: true
+  img_size: 640
+  epochs: 100
+  batch_size: 16
+  learning_rate: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  patience: 20             # Early stopping patience
+  conf_threshold: 0.25     # Confidence threshold for inference
+  iou_threshold: 0.45      # NMS IoU threshold
+  augment:
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 5.0
+    translate: 0.1
+    scale: 0.5
+    fliplr: 0.5
+    mosaic: 1.0
+  device: "cuda"           # "cuda" or "cpu"
+  workers: 8
+  project: "./logs/yolov8"
+  name: "road_detection"
+
+# ─────────────── ENVIRONMENT ───────────────
+environment:
+  # Actions: 0=Accelerate, 1=Decelerate, 2=LaneChangeLeft, 3=LaneChangeRight, 4=Stop
+  num_actions: 5
+  state_dim: 20            # Dimension of encoded state vector
+  max_steps_per_episode: 500
+  safe_distance_threshold: 30.0   # Pixels normalized
+  lane_width: 0.33                # Fraction of frame width
+  speed_limit: 1.0                # Normalized max speed
+  rewards:
+    collision: -100.0
+    safe_distance_violation: -10.0
+    lane_keeping: +2.0
+    forward_progress: +5.0
+    smooth_action: +1.0
+    red_light_stop: +3.0
+    red_light_violation: -50.0
+    goal_reached: +100.0
+
+# ─────────────── DDQN ───────────────
+ddqn:
+  # Network architecture
+  hidden_layers: [256, 256, 128]
+  activation: "relu"
+  dropout: 0.0
+
+  # Training
+  episodes: 10000
+  batch_size: 64
+  learning_rate: 0.001
+  gamma: 0.99              # Discount factor
+  tau: 0.005               # Soft target network update rate
+  target_update_freq: 100  # Hard update every N episodes (if not using soft)
+
+  # Exploration
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay: 0.995
+
+  # Memory
+  replay_memory_size: 100000
+  min_replay_size: 1000    # Min experiences before training starts
+
+  # Logging
+  log_interval: 100
+  save_interval: 500
+  eval_interval: 250
+  eval_episodes: 10
+
+  device: "cuda"           # "cuda" or "cpu"
+
+# ─────────────── PIPELINE ───────────────
+pipeline:
+  camera_index: 0          # Webcam index (or path to video file)
+  display: true
+  record: false
+  record_path: "./logs/pipeline_output.mp4"
+  fps_target: 30

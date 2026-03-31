@@ -1,0 +1,53 @@
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# ─── Virtual Environments ────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env
+
+# ─── Large Model Weights (use Git LFS or releases instead) ───────────────────
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+
+# ─── Data ────────────────────────────────────────────────────────────────────
+data/
+*.zip
+*.tar.gz
+
+# ─── YOLOv8 / Ultralytics Run Outputs ────────────────────────────────────────
+runs/
+
+# ─── Logs & Metrics ──────────────────────────────────────────────────────────
+logs/*.json
+logs/*.png
+logs/*.mp4
+logs/*.csv
+
+# ─── Jupyter ─────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─── Test Images / Videos ────────────────────────────────────────────────────
+test.jpg
+test_annotated.jpg
+
+# ─── IDE & OS ────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Build ───────────────────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
